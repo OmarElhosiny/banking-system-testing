@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #172333;
+            background: #edf2f6;
+            min-height: 100vh;
+            padding: 28px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            padding: 26px 28px;
+            background: #ffffff;
+            border: 1px solid #dce3eb;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 35, 50, 0.06);
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        h1 { margin: 0; font-size: 24px; }
+        h2 { margin: 0 0 16px; font-size: 18px; }
+
+        .logout-link {
+            color: #184c75;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .logout-link:hover { text-decoration: underline; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 14px;
+        }
+
+        .summary-item {
+            padding: 14px;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .summary-label {
+            display: block;
+            font-size: 12px;
+            color: #526171;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .summary-value {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .status-verified { background: #1b7f3b; }   /* Green for Verified */
+        .status-suspended { background: #d97706; }  /* Orange for Suspended */
+        button {
+            flex: 1 1 140px;
+            border: 0;
+            padding: 12px 16px;
+            background: #184c75;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) { background: #123b5b; }
+
+        button:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        #notificationBox {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+            display: none;
+        }
+
+        #notificationBox.success {
+            display: block;
+            background: #ecfdf3;
+            border: 1px solid #a7f3d0;
+            color: #166534;
+        }
+
+        #notificationBox.error {
+            display: block;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th { color: #526171; font-size: 12px; text-transform: uppercase; }
+        .container { max-width: 1020px; }
+        .status-closed { background: #b91c1c; }
+        .status-unverified { background: #526171; }
+        .actions { display:flex; gap:5px; flex-wrap:wrap; }
+        button { flex:none; padding:9px 11px; font-size:13px; }
+        button:disabled { background:#edf2f6; color:#667584; }
+        button.danger:enabled { background:#a61b1b; }
+        .secondary { background:#edf2f6; color:#184c75; }
+        .secondary:hover:not(:disabled) { background:#dce3eb; }
+        .card { min-width:0; }
+        .summary-grid { grid-template-columns:repeat(4,1fr); }
+        .summary-value { font-size:22px; }
+        .status-badge { padding:5px 9px; }
+        .scroll { overflow:auto; max-height:300px; }
+        .muted { color:#526171; font-size:14px; margin:0; line-height:1.5; }
+        dialog { color:inherit; width:min(420px,92vw); border:0; padding:24px; border-radius:12px; }
+        dialog::backdrop { background:rgba(15,32,49,.45); }
+        label { display:block; margin:16px 0; font-size:15px; }
+        input { accent-color:#184c75; }
+        footer { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+        #warning { color:#991b1b; }
+        @media(max-width:950px) {
+            .card { padding:18px; }
+            #clients thead { display:none; }
+            #clients tr { display:grid; grid-template-columns:1fr auto; border-bottom:1px solid #dce3eb; padding:12px 0; }
+            #clients td { border:0; padding:4px 0; }
+            #clients td:nth-child(2) { grid-area:2/1; }
+            #clients td:last-child { grid-column:1/-1; margin-top:6px; }
+            .summary-grid { grid-template-columns:1fr 1fr; }
+            .summary-item { padding:10px; }
+        }
+    </style>
+</head>
+<body>
+<main class="container">
+    <section class="card">
+        <div class="header-bar">
+            <h1>Admin Dashboard</h1>
+            <a class="logout-link" href="login.html">Logout</a>
+        </div>
+        <div class="summary-grid" id="summary"></div>
+    </section>
+    <section class="card">
+        <h2>Client accounts</h2>
+        <table id="clients" aria-label="Client accounts">
+            <thead><tr><th>Account</th><th>Owner</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="accounts"></tbody>
+        </table>
+        <div role="status" id="notificationBox"></div>
+    </section>
+    <section class="card">
+        <h2>Activity log</h2>
+        <p id="empty" class="muted">Account changes and blocked requests will appear here.</p>
+        <div class="scroll">
+            <table id="history" hidden aria-label="Activity log">
+                <thead><tr><th>Time</th><th>Account</th><th>Action</th><th>Status change</th><th>Result</th></tr></thead>
+                <tbody id="entries"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<dialog id="review" aria-labelledby="title">
+    <form id="approval">
+        <h2 id="title"></h2>
+        <p class="muted" id="details"></p>
+        <div id="checks"></div>
+        <p role="alert" id="warning" class="muted"></p>
+        <footer>
+            <button type="button" class="secondary" id="cancel">Cancel</button>
+            <button type="submit" id="confirmAction">Confirm</button>
+        </footer>
+    </form>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const clients = [
+    { id:"ACC-1001", name:"John Doe", initial:"Verified" },
+    { id:"ACC-1002", name:"Jane Smith", initial:"Unverified" },
+    { id:"ACC-1003", name:"Mina Samir", initial:"Suspended" },
+    { id:"ACC-1004", name:"Sara Ali", initial:"Closed" }
+];
+const rules = {
+    Verify:  { from:["Unverified"], to:"Verified", checks:["KYC documents verified"] },
+    Reject:  { from:["Unverified"], to:"Closed", checks:["Invalid documents","Verification deadline expired"] },
+    Suspend: { from:["Verified"], to:"Suspended", checks:["Violation detected"] },
+    Appeal:  { from:["Suspended"], to:"Verified", checks:["Appeal submitted","Fee paid"] },
+    Close:   { from:["Verified","Suspended"], to:"Closed", checks:["Account closure approved"] }
+};
+const states = ["Unverified","Verified","Suspended","Closed"];
+const key = client => "bankingAccount_" + client.id;
+function read(client) {
+    const saved = JSON.parse(localStorage.getItem(key(client)) || "{}");
+    const status = saved.status ?? client.initial;
+    if (!states.includes(status)) throw new Error("Invalid account status");
+    return {...saved, status};
+}
+function cell(row, text) {
+    const td = row.insertCell();
+    td.textContent = text;
+    return td;
+}
+function message(text, type) {
+    byId("notificationBox").textContent = text;
+    byId("notificationBox").className = type;
+}
+function render() {
+    const body = byId("accounts");
+    body.replaceChildren();
+    byId("summary").replaceChildren();
+    byId("entries").replaceChildren();
+    try {
+        const data = clients.map(read);
+        for (const status of states) {
+            const item = document.createElement("div");
+            item.className = "summary-item";
+            item.innerHTML = '<span class="summary-label">' + status + '</span><span class="summary-value">' +
+                data.filter(account => account.status === status).length + '</span>';
+            byId("summary").append(item);
+        }
+        clients.forEach((client, i) => {
+            const status = data[i].status;
+            const row = body.insertRow();
+            cell(row, client.id);
+            cell(row, client.name);
+            const badge = document.createElement("span");
+            badge.className = "status-badge status-" + status.toLowerCase();
+            badge.textContent = status;
+            cell(row,"").append(badge);
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            for (const [action, rule] of Object.entries(rules)) {
+                const button = document.createElement("button");
+                button.textContent = action;
+                button.disabled = !rule.from.includes(status);
+                button.onclick = () => openReview(client, action, status);
+                actions.append(button);
+            }
+            cell(row,"").append(actions);
+        });
+        const events = data.flatMap((account,i) => (account.adminLog || []).map(e => ({...e,id:clients[i].id})));
+        byId("empty").hidden = events.length > 0;
+        byId("history").hidden = !events.length;
+        for (const event of events.sort((a,b) => b.time - a.time)) {
+            const row = byId("entries").insertRow();
+            for (const value of [new Date(event.time).toLocaleString(), event.id, event.action,
+                    event.before === event.after ? event.before : event.before + " → " + event.after,
+                    event.result]) cell(row,value);
+        }
+    } catch {
+        message("Cannot read account data. Check browser storage and reload.", "error");
+    }
+}
+const dialog = byId("review");
+let pending;
+function openReview(client, action, status) {
+    const rule = rules[action];
+    if (!rule.from.includes(status)) return;
+    pending = {client, action, status};
+    byId("title").textContent = action + " account";
+    byId("details").textContent = client.name + " · " + client.id + " · " + status + " → " + rule.to +
+        (rule.to === "Closed" ? ". This cannot be undone." : "");
+    byId("checks").replaceChildren();
+    for (const text of rule.checks) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        label.append(input, " " + text);
+        byId("checks").append(label);
+    }
+    byId("warning").textContent = "";
+    byId("confirmAction").className = rule.to === "Closed" ? "danger" : "";
+    byId("confirmAction").textContent = "Confirm " + action.toLowerCase();
+    dialog.showModal();
+}
+byId("cancel").onclick = () => dialog.close();
+byId("approval").onsubmit = event => {
+    event.preventDefault();
+    if (!dialog.open || !pending) return;
+    const {client, action, status} = pending;
+    const rule = rules[action];
+    try {
+        const account = read(client);
+        if (account.status !== status || !rule.from.includes(account.status)) {
+            dialog.close();
+            render();
+            message("Account status changed. Review the account again.", "error");
+            return;
+        }
+        const flags = Array.from(byId("checks").querySelectorAll("input"), box => box.checked);
+        const allowed = action === "Reject" ? flags.some(Boolean) : flags.every(Boolean);
+        const after = allowed ? rule.to : status;
+        const entry = {time:Date.now(), action, before:status, after, result:allowed ? "Success" : "Blocked"};
+        const adminLog = [entry, ...(account.adminLog || [])];
+        localStorage.setItem(key(client), JSON.stringify({...account, status:after, adminLog}));
+        render();
+        if (!allowed) {
+            byId("warning").textContent = action === "Reject" ? "Select at least one reason." : "Confirm all requirements to continue.";
+            message(action + " blocked for " + client.id + ". Status unchanged.", "error");
+            return;
+        }
+        dialog.close();
+        message(client.id + " updated from " + status + " to " + after + ".", "success");
+    } catch {
+        byId("warning").textContent = "Could not save this action. Check browser storage.";
+    }
+};
+window.addEventListener("storage", render);
+render();
+</script>
+</body>
+</html>
