@@ -62,6 +62,10 @@ public class ClientDashboard {
         return "Verified".equals(client.getStatus());
     }
 
+    public boolean isRequestLoanButtonEnabled() {
+        return "Verified".equals(client.getStatus());
+    }
+
     public boolean isViewStatementButtonEnabled() {
         return !"Closed".equals(client.getStatus());
     }
@@ -120,6 +124,23 @@ public class ClientDashboard {
                     "TRANSFER -$%.2f to %s | Balance: $%.2f", parsed, targetAccountId.trim(), client.getBalance()));
         }
         return success;
+    }
+
+    public boolean submitLoanRequest(String rawAmount) {
+        if (!isRequestLoanButtonEnabled()) {
+            notificationMessage = "Action blocked: Request Loan is disabled when account is " + client.getStatus() + ".";
+            return false;
+        }
+        Double parsed = parseAndValidateAmount(rawAmount);
+        if (parsed == null) {
+            return false;
+        }
+        boolean approved = controller.requestLoan(client, parsed);
+        notificationMessage = controller.getLastResponseMessage();
+        if (approved) {
+            statementEntries.add(String.format("LOAN REQUEST $%.2f | Status: Approved", parsed));
+        }
+        return approved;
     }
 
     private Double parseAndValidateAmount(String rawAmount) {

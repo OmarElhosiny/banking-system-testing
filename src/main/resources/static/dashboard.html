@@ -268,6 +268,7 @@
             <button type="button" id="depositBtn">Deposit</button>
             <button type="button" id="withdrawBtn">Withdraw</button>
             <button type="button" id="transferBtn">Transfer</button>
+            <button type="button" id="loanBtn">Request Loan</button>
             <button type="button" id="statementBtn">View Statement</button>
         </div>
 
@@ -316,6 +317,7 @@
     const depositBtn = document.getElementById("depositBtn");
     const withdrawBtn = document.getElementById("withdrawBtn");
     const transferBtn = document.getElementById("transferBtn");
+    const loanBtn = document.getElementById("loanBtn");
     const statementBtn = document.getElementById("statementBtn");
     const notificationBox = document.getElementById("notificationBox");
     const statementSection = document.getElementById("statementSection");
@@ -355,16 +357,19 @@
             depositBtn.disabled = false;
             withdrawBtn.disabled = false;
             transferBtn.disabled = false;
+            loanBtn.disabled = false;
             statementBtn.disabled = false;
         } else if (state.status === "Suspended") {
             depositBtn.disabled = false;
             withdrawBtn.disabled = true;
             transferBtn.disabled = true;
+            loanBtn.disabled = true;
             statementBtn.disabled = false;
         } else if (state.status === "Closed") {
             depositBtn.disabled = true;
             withdrawBtn.disabled = true;
             transferBtn.disabled = true;
+            loanBtn.disabled = true;
             statementBtn.disabled = true;
         }
     }
@@ -499,9 +504,31 @@
         showNotification("Transfer successful", "success");
     }
 
+    function handleLoanRequest() {
+        if (state.status !== "Verified") {
+            showNotification("Action blocked: Loan requests are disabled when account is " + state.status + ".", "error");
+            return;
+        }
+        const amount = parseAndValidateAmount();
+        if (amount === null) return;
+
+        const score = parseInt(creditScoreInput.value, 10);
+        const check = checkCreditScore(score, amount, state.status);
+        if (!check.approved) {
+            showNotification(check.message, "error");
+            return;
+        }
+
+        addStatement("Loan Request", "Credit Check Approved", formatCurrency(amount));
+        amountInput.value = "";
+        renderUI();
+        showNotification("Credit check approved.", "success");
+    }
+
     depositBtn.addEventListener("click", handleDeposit);
     withdrawBtn.addEventListener("click", handleWithdraw);
     transferBtn.addEventListener("click", handleTransfer);
+    loanBtn.addEventListener("click", handleLoanRequest);
     statementBtn.addEventListener("click", function() {
         if (state.status === "Closed") return;
         statementSection.style.display =
