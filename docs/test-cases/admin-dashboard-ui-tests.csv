@@ -1,0 +1,8 @@
+Test_ID,Input,What_It_Checks,Expected_Result,Status
+UI01,status = Unverified,Enabled and disabled buttons for Unverified client,"Verify and Reject enabled; Suspend, Appeal, and Close disabled",Passed
+UI02,status = Verified,Enabled and disabled buttons for Verified client,"Suspend and Close enabled; Verify, Reject, and Appeal disabled",Passed
+UI03,status = Suspended,Enabled and disabled buttons for Suspended client,"Appeal and Close enabled; Verify, Reject, and Suspend disabled",Passed
+UI04,status = Closed,All action buttons locked for Closed client,"Verify, Reject, Suspend, Appeal, and Close all disabled",Passed
+UI05,"status = Closed; appeal(client, true, true)",Direct call blocked when action button is disabled,Returns false; status remains Closed,Passed
+UI06,"status = Suspended; appeal(client, true, false)",Appeal without fee is blocked and logged,"Appeal enabled; returns false; status remains Suspended; 1 failed AuditLog entry (Appeal, Suspended -> Suspended)",Passed
+UI07,"status = Unverified; verify(client, true)","Valid verify updates status, button states, and audit log","Returns true; status=Verified; Verify disabled and Suspend enabled; 1 successful AuditLog entry (ACC-1001, Verify, Unverified -> Verified)",Passed
