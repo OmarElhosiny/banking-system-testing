@@ -1,0 +1,9 @@
+Test_ID,Input,What_It_Checks,Expected_Result,Status
+UI01,status = Verified,Verified state badge color and buttons,Badge='Verified' (Green); all 5 buttons enabled,Pass
+UI02,status = Suspended,Suspended state badge color and locked actions,"Badge='Suspended' (Orange); Withdraw, Transfer, and Loan disabled; Deposit and Statement enabled",Pass
+UI03,status = Closed,Closed state badge color and all buttons locked,Badge='Closed' (Red); all 5 buttons disabled,Pass
+UI04,Suspended: submitWithdraw/Transfer/Loan; Closed: submitDeposit,Direct calls blocked when buttons are disabled,All return false; balance stays $1000.00,Pass
+UI05,"Deposit/Withdraw with '', 'abc', '0', '-25'",Input validation rejects invalid amounts,All return false with inline error message; balance stays $1000.00,Pass
+UI06,Deposit $250.50 then Transfer $250.50 to ACC-1002,"Valid transactions update UI balance, toast, and statement",Balance=$1000.00; success messages shown; 2 statement entries,Pass
+UI07,dashboard.html DOM,Required HTML IDs and status CSS classes exist,All required element IDs (incl. loanBtn) and status-* classes found,Pass
+UI08,Loan $600.00 with score 720 then score 550,Request Loan uses Credit Score Check,720='Credit check approved.'; 550=denied with exact threshold message; 1 statement entry,Pass

@@ -1,0 +1,9 @@
+Test_ID,Input,What_It_Checks,Expected_Result,Status
+TL01,"sender(Verified, $2500, 720) -> recipient($500), amount=$400.00",Valid transfer updates both balances,"true; sender=$2100.00, recipient=$900.00, msg='Transfer successful'",Pass
+TL02,"sender(Verified, $2500, 720) -> recipient($500), amount=$1000.00",Exact single transfer limit $1000.00 succeeds,"true; sender=$1500.00, recipient=$1500.00",Pass
+TL03,"sender(Verified, $2500, 720) -> recipient($500), amount=$1000.01",Transfer above $1000.00 limit rejected,"false; balance unchanged + Transfer failed: Check status, balance, or transfer limit ($1,000.00)",Pass
+TL04,Two transfers: $600.00 then $400.01,Cumulative daily transfers > $1000.00 rejected,"1st=true, 2nd=false; sender=$1900.00 + exact limit error message",Pass
+TL05,amount=$0.00 then amount=-$50.00,Zero and negative transfers rejected,false + exact limit error message,Pass
+TL06,"sender(Verified, $300, 750), amount=$350.00",Transfer exceeding available balance rejected,false; balance=$300.00 + exact limit error message,Pass
+TL07,"sender(Suspended, $2500, 720), amount=$100.00",Suspended sender cannot transfer,false; balance=$2500.00 + exact limit error message,Pass
+TL08,"sender(Verified, $2500, 550), amount=$750.00",High-value transfer with credit score < 600 denied,false; balance=$2500.00 + Transaction denied: Credit score below 600 threshold for high-value requests.,Pass

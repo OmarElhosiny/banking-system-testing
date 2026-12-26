@@ -1,0 +1,12 @@
+Test_ID,Input,What_It_Checks,Expected_Result,Status
+TDD01,"(200, 100.00, Closed)",Closed account rejected immediately even with invalid score,FALSE,Pass
+TDD02,"(800, 200.00, Suspended)",Suspended account rejected immediately even with high score,FALSE,Pass
+TDD03,"(700, 100.00, Unverified)",Unverified account rejected,FALSE,Pass
+TDD04,"(299, 250.00, Verified)",Score below minimum 300,Throws IllegalArgumentException: Invalid credit score. Score must be between 300 and 850.,Pass
+TDD05,"(851, 250.00, Verified)",Score above maximum 850,Throws IllegalArgumentException: Invalid credit score. Score must be between 300 and 850.,Pass
+TDD06,"(300, 250.00, Verified)",Exact minimum boundary score 300 accepted,TRUE,Pass
+TDD07,"(850, 900.00, Verified)",Exact maximum boundary score 850 accepted for high value,TRUE,Pass
+TDD08,"(450, 500.00, Verified)",Exact $500.00 approved even when score < 600,TRUE,Pass
+TDD09,"(599, 500.01, Verified)",High value (> $500.00) denied at score 599,false + Transaction denied: Credit score below 600 threshold for high-value requests.,Pass
+TDD10,"(600, 500.01, Verified)",High value (> $500.00) approved at exact threshold 600,TRUE,Pass
+TDD11,"(750, 0.0 / -50.0, Verified)",Zero and negative amounts rejected,FALSE,Pass
